@@ -140,6 +140,8 @@ html,body{background:#0a0d12;min-height:100vh;display:flex;justify-content:cente
 /* ===== AUDITORIA MEDICA: nuevos estilos ===== */
 .vnum{background:#070c12;border:1px solid #1a2535;border-radius:4px;font-size:16px;font-weight:700;color:#e8f0f8;text-align:center;width:100%;outline:none;padding:4px 2px;transition:background .15s,border-color .15s}
 .vnum:focus{border-color:#4a9edd;color:#4a9edd}
+.vb select.v-crit{background:#2a0000;border-color:#e24b4a;color:#ff9090;animation:blinkCrit 1s infinite}
+.vb select.v-warn{background:#2a1a00;border-color:#cc7700;color:#ffcc66}
 .vnum.v-warn{background:#2a1a00;border-color:#cc7700;color:#ffcc66}
 .vnum.v-crit{background:#2a0000;border-color:#e24b4a;color:#ff9090;animation:blinkCrit 1s infinite}
 @keyframes blinkCrit{0%,100%{box-shadow:0 0 0 0 rgba(226,75,74,.7)}50%{box-shadow:0 0 0 4px rgba(226,75,74,.25)}}
@@ -892,7 +894,7 @@ window.evaluar=function(){
   if(d.pas!==null)dxH+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #111e2e"><span style="font-size:10px;color:#5a8ab8">Presion arterial</span><span style="font-size:11px;color:#c0d8e8;font-weight:600">'+d.pas+(d.pad!==null?'/'+d.pad:'')+' mmHg'+vf(d.pas,90,140)+'</span></div>';
   dxH+=vR('Frec. resp.',d.fr,12,20,'rpm')+vR('SpO2',d.spo2,94,100,'%')+vR('Temperatura',d.temp,36,37.5,'C');
   if(d.avpu)dxH+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #111e2e"><span style="font-size:10px;color:#5a8ab8">AVPU</span><span style="font-size:11px;font-weight:700;color:'+(d.avpu==='A'?'#80e060':d.avpu==='V'?'#ffd080':'#ff9090')+'">'+d.avpu+'</span></div>';
-  if(d.glasgow)dxH+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #111e2e"><span style="font-size:10px;color:#5a8ab8">Glasgow</span><span style="font-size:11px;color:#c0d8e8;font-weight:600">'+d.glasgow+'</span></div>';
+  if(d.glasgow)dxH+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #111e2e"><span style="font-size:10px;color:#5a8ab8">Glasgow</span><span style="font-size:11px;color:#c0d8e8;font-weight:600">'+d.glasgow+'/15</span></div>';
   if(d.sx.length)dxH+='<div style="margin-top:7px"><div style="font-size:9px;color:#2a5a7a;font-weight:700;letter-spacing:.8px;margin-bottom:5px">SINTOMAS REGISTRADOS</div><div style="display:flex;flex-wrap:wrap;gap:4px">'+d.sx.map(function(s){return'<span class="tag">'+(sxN[s]||s)+'</span>';}).join('')+'</div></div>';
   dxH+='</div>';
   dxH+='<div class="sc"><div class="sh">Diagnostico diferencial</div>'+ddif.map(function(x){return'<div class="di"><div class="dr r'+x.r+'">'+x.r+'</div><div class="dt"><strong>'+x.t+'</strong><br>'+x.d+'</div></div>';}).join('')+'</div>';
@@ -1048,14 +1050,13 @@ window.onVitalChange=function(){
     if(!el)return;
     var val=el.value===''?null:parseFloat(el.value);
     el.classList.remove('v-crit','v-warn');
+    if(val===null||isNaN(val))return;
     var cls=vitalClass(id,val);
     if(cls)el.classList.add(cls);
   });
   window.checkCoherence();
-  var fc=document.getElementById('fc').value;
-  var fr=document.getElementById('fr').value;
-  var fcN=fc===''?null:parseFloat(fc);
-  var frN=fr===''?null:parseFloat(fr);
+  var fcN=document.getElementById('fc').value===''?null:parseFloat(document.getElementById('fc').value);
+  var frN=document.getElementById('fr').value===''?null:parseFloat(document.getElementById('fr').value);
   var paroActive=document.getElementById('paroOverlay').classList.contains('on');
   if(!paroActive){
     if(fcN===0){activarParo('cardio');}
